@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción de Estructura Secundaria de RNA</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Predicción de Estructura Secundaria de RNA</h1>
+            <p class="header-description">
+                Implementación de algoritmos Nussinov, Zuker y RNAfold para análisis estructural de RNA
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="card">
+                    <div class="card__header">
+                        <h2>Entrada de Secuencia</h2>
+                    </div>
+                    <div class="card__body">
+                        <!-- Example Selector -->
+                        <div class="form-group">
+                            <label for="example-select" class="form-label">Ejemplos Precargados</label>
+                            <select id="example-select" class="form-control">
+                                <option value="">Seleccionar ejemplo...</option>
+                                <option value="trna">tRNA (Phe) - 76 nucleótidos</option>
+                                <option value="5s">5S rRNA - 120 nucleótidos</option>
+                                <option value="microrna">microRNA - 83 nucleótidos</option>
+                            </select>
+                        </div>
+
+                        <!-- Sequence Input -->
+                        <div class="form-group">
+                            <label for="sequence-input" class="form-label">
+                                Secuencia RNA (A, U, G, C)
+                                <span class="sequence-info" id="sequence-info"></span>
+                            </label>
+                            <textarea 
+                                id="sequence-input" 
+                                class="form-control sequence-input" 
+                                placeholder="Ingrese secuencia RNA (solo A, U, G, C)..."
+                                rows="4"
+                            ></textarea>
+                            <div class="input-help">
+                                Longitud: 10-200 nucleótidos. Solo caracteres A, U, G, C permitidos.
+                            </div>
+                        </div>
+
+                        <!-- Method Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Método de Predicción</label>
+                            <div class="method-selection">
+                                <div class="method-option">
+                                    <input type="radio" id="nussinov" name="method" value="nussinov" checked>
+                                    <label for="nussinov" class="method-label">
+                                        <span class="method-name">Nussinov</span>
+                                        <span class="method-desc">Maximiza pares de bases (no considera energía)</span>
+                                    </label>
+                                </div>
+                                <div class="method-option">
+                                    <input type="radio" id="zuker" name="method" value="zuker">
+                                    <label for="zuker" class="method-label">
+                                        <span class="method-name">Zuker</span>
+                                        <span class="method-desc">Minimiza energía libre (modelo simplificado)</span>
+                                    </label>
+                                </div>
+                                <div class="method-option">
+                                    <input type="radio" id="rnafold" name="method" value="rnafold">
+                                    <label for="rnafold" class="method-label">
+                                        <span class="method-name">RNAfold</span>
+                                        <span class="method-desc">Vienna RNA (parámetros completos)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parameters -->
+                        <div class="parameters-section">
+                            <h3>Parámetros</h3>
+                            <div class="parameters-grid">
+                                <div class="form-group">
+                                    <label for="temperature" class="form-label">Temperatura (°C)</label>
+                                    <input type="number" id="temperature" class="form-control" value="37" min="0" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="min-loop" class="form-label">Loop Mínimo</label>
+                                    <input type="number" id="min-loop" class="form-control" value="3" min="1" max="10">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Button -->
+                        <button id="predict-btn" class="btn btn--primary btn--full-width">
+                            <span class="btn-text">Predecir Estructura</span>
+                            <div class="loading-spinner hidden" id="loading-spinner"></div>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section hidden" id="results-section">
+                <!-- Nussinov Step-by-Step Section -->
+                <div class="card" id="nussinov-steps-card" style="display: none;">
+                    <div class="card__header">
+                        <div class="flex justify-between items-center">
+                            <h2>Algoritmo de Nussinov - Paso a Paso</h2>
+                            <button id="toggle-steps" class="btn btn--outline btn--sm">
+                                <span id="toggle-text">Mostrar Pasos</span>
+                                <span id="toggle-icon">▼</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card__body" id="steps-content" style="display: none;">
+                        
+                        <div class="nussinov-info">
+                            <div class="sequence-display">
+                                <h3>Secuencia RNA</h3>
+                                <div class="sequence-text" id="nussinov-sequence"></div>
+                                <div class="indices-text" id="nussinov-indices"></div>
+                            </div>
+                            
+                            <div class="score-table">
+                                <h3>Función de Score α(r_i,r_j)</h3>
+                                <table>
+                                    <tr>
+                                        <td><strong>Par de bases</strong></td>
+                                        <td><strong>Score</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>A-U, U-A</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>G-C, C-G</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>G-U, U-G (wobble)</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bases no complementarias</td>
+                                        <td>0</td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div class="formula">
+                                <strong>Ecuación de Recurrencia:</strong><br>
+                                D(i,j) = max { D(i,j-1);  D(i+1,j);  D(i+1,j-1) + α(r_i,r_j);  max<sub>i≤k&lt;j</sub> { D(i,k) + D(k+1,j) } }
+                            </div>
+                        </div>
+
+                        <div class="matrix-container">
+                            <table id="nussinov-matrix" class="nussinov-matrix">
+                                <!-- Matrix will be filled by JavaScript -->
+                            </table>
+                        </div>
+
+                        <div class="calculation-display" id="nussinov-calculation">
+                            <div class="calc-title">Cálculo actual:</div>
+                            <div id="nussinov-calc-content">Presiona "Siguiente Paso" para comenzar</div>
+                        </div>
+
+                        <div class="nussinov-controls">
+                            <button onclick="resetNussinovSteps()" class="btn btn--outline">Reiniciar</button>
+                            <button onclick="previousNussinovStep()" id="nussinov-prevBtn" class="btn btn--outline" disabled>Paso Anterior</button>
+                            <button onclick="nextNussinovStep()" id="nussinov-nextBtn" class="btn btn--primary">Siguiente Paso</button>
+                            <button onclick="runAllNussinovSteps()" class="btn btn--secondary">Ejecutar Todo</button>
+                        </div>
+
+                        <div class="nussinov-result" id="nussinov-step-result" style="display: none;">
+                            <h3>Matriz Completada</h3>
+                            <div style="margin-top: 10px;">
+                                <strong>Número máximo de pares: <span id="nussinov-total-pairs"></span></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Structure Visualization -->
+                <div class="card">
+                    <div class="card__header">
+                        <div class="flex justify-between items-center">
+                            <h2>Estructura Secundaria</h2>
+                            <div class="visualization-controls">
+                                <button id="zoom-in" class="btn btn--outline btn--sm">Zoom +</button>
+                                <button id="zoom-out" class="btn btn--outline btn--sm">Zoom -</button>
+                                <button id="reset-view" class="btn btn--outline btn--sm">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="visualization-container" id="visualization-container">
+                            <svg id="structure-svg" width="100%" height="400">
+                                <!-- Structure will be drawn here -->
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="statistics-grid">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Estadísticas</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="stats-list" id="stats-list">
+                                <!-- Statistics will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Estructura Dot-Bracket</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="dot-bracket-container">
+                                <pre id="dot-bracket-output" class="dot-bracket-display"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Section -->
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Descargar Resultados</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="download-buttons">
+                            <button id="download-svg" class="btn btn--secondary">Descargar SVG</button>
+                            <button id="download-dotbracket" class="btn btn--secondary">Descargar Dot-Bracket</button>
+                            <button id="download-json" class="btn btn--secondary">Descargar JSON</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Message -->
+            <div class="error-message hidden" id="error-message">
+                <div class="card">
+                    <div class="card__body">
+                        <div class="status status--error">
+                            <span id="error-text"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                Implementación educativa de algoritmos de predicción estructural de RNA. 
+                Basado en Nussinov (1978), Zuker & Stiegler (1981), y Vienna RNA Package.
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

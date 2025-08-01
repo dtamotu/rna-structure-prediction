@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algoritmo de Nussinov - GGAUCCGAAGA</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .sequence {
+            text-align: center;
+            font-size: 24px;
+            font-family: monospace;
+            margin: 20px 0;
+            letter-spacing: 10px;
+            color: #34495e;
+        }
+        .matrix-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+        td, th {
+            border: 1px solid #ddd;
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            font-size: 14px;
+            position: relative;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        .cell-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .cell-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .cell-arrows {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 10px;
+            color: #e74c3c;
+        }
+        .diagonal {
+            background-color: #e8e8e8;
+        }
+        .current {
+            background-color: #f39c12 !important;
+            color: white;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+        .traceback-path {
+            background-color: #9b59b6 !important;
+            color: white;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .filled {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .calculation {
+            background-color: #fff;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 2;
+        }
+        .calc-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .math-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+            border-radius: 4px;
+        }
+        .option {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+        }
+        .option-header {
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 5px;
+        }
+        .final-result {
+            background-color: #e8f5e9;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .score-table {
+            margin: 20px auto;
+            text-align: center;
+        }
+        .score-table table {
+            margin: 0 auto;
+            font-size: 14px;
+        }
+        .score-table td {
+            padding: 8px 15px;
+            background-color: #ecf0f1;
+        }
+        .formula {
+            background-color: #fff3cd;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            font-size: 16px;
+        }
+        .structure-result {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+        }
+        .structure-sequence {
+            font-family: monospace;
+            font-size: 20px;
+            letter-spacing: 5px;
+        }
+        .structure-brackets {
+            font-family: monospace;
+            font-size: 20px;
+            letter-spacing: 5px;
+            color: #2e7d32;
+        }
+        .highlight-pair {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .indices {
+            font-family: monospace;
+            font-size: 12px;
+            color: #7f8c8d;
+            letter-spacing: 5px;
+        }
+        .arrow-legend {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .arrow-legend span {
+            margin: 0 10px;
+            font-family: monospace;
+        }
+        .traceback-section {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f3e5f5;
+            border-radius: 8px;
+        }
+        .traceback-step {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Algoritmo de Nussinov - Sin Restricción de Loop Mínimo</h1>
+        
+        <div class="warning-box">
+            <strong>⚠️ Nota:</strong> En esta versión se ha eliminado la restricción de distancia mínima de 4 nucleótidos para formar loops. Esto es para propósitos educativos y de demostración del algoritmo.
+        </div>
+        
+        <div class="sequence" id="sequence-display"></div>
+        <div class="indices" style="text-align: center;" id="indices-display"></div>
+        
+        <div class="score-table">
+            <h3>Función de Score α(r_i,r_j)</h3>
+            <table>
+                <tr>
+                    <td><strong>Par de bases</strong></td>
+                    <td><strong>Score</strong></td>
+                </tr>
+                <tr>
+                    <td>A-U, U-A</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>G-C, C-G</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>G-U, U-G (wobble)</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>Bases no complementarias</td>
+                    <td>0</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="arrow-legend">
+            <strong>Leyenda de flechitas:</strong>
+            <span>← : viene de D(i,j-1)</span>
+            <span>↓ : viene de D(i+1,j)</span>
+            <span>↘ : viene de D(i+1,j-1) + α</span>
+            <span>⑦ : bifurcación en k=7 (ejemplo)</span>
+        </div>
+
+        <div class="formula">
+            <strong>Ecuación de Recurrencia:</strong><br>
+            D(i,j) = max { D(i,j-1);  D(i+1,j);  D(i+1,j-1) + α(r_i,r_j);  max<sub>i≤k&lt;j</sub> { D(i,k) + D(k+1,j) } }
+        </div>
+
+        <div class="matrix-container">
+            <table id="matrix">
+                <!-- Matrix will be filled by JavaScript -->
+            </table>
+        </div>
+
+        <div class="calculation" id="calculation">
+            <div class="calc-title">Cálculo actual:</div>
+            <div id="calc-content">Presiona "Siguiente Paso" para comenzar</div>
+        </div>
+
+        <div class="controls">
+            <button onclick="reset()">Reiniciar</button>
+            <button onclick="previousStep()" id="prevBtn" disabled>Paso Anterior</button>
+            <button onclick="nextStep()" id="nextBtn">Siguiente Paso</button>
+            <button onclick="runAll()">Ejecutar Todo</button>
+            <button onclick="showTraceback()" id="tracebackBtn" style="display: none;">Mostrar Reconstrucción</button>
+        </div>
+
+        <div class="traceback-section" id="traceback-section" style="display: none;">
+            <h3>Reconstrucción (Traceback)</h3>
+            <div id="traceback-steps"></div>
+        </div>
+
+        <div class="structure-result" id="result" style="display: none;">
+            <h3>Estructura Óptima</h3>
+            <div class="structure-sequence" id="result-sequence"></div>
+            <div class="structure-brackets" id="result-brackets"></div>
+            <div style="margin-top: 10px;">
+                <strong>Número máximo de pares: <span id="total-pairs"></span></strong>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sequence = "GGAUCCGAAGA";
+        const n = sequence.length;
+        let matrix = Array(n+1).fill().map(() => Array(n+1).fill(0));
+        let traceback = Array(n+1).fill().map(() => Array(n+1).fill([]));
+        let currentStep = 0;
+        let steps = [];
+        let tracebackPath = [];
+        
+        // Initialize sequence display with indices 1 to n
+        function initSequenceDisplay() {
+            let seqDisplay = '';
+            let indDisplay = '';
+            for (let i = 0; i < n; i++) {
+                seqDisplay += sequence[i];
+                indDisplay += (i+1).toString().padStart(1, ' ');
+            }
+            document.getElementById('sequence-display').textContent = seqDisplay;
+            document.getElementById('indices-display').textContent = indDisplay;
+        }
+        
+        // Score function α(r_i,r_j)
+        function getAlpha(i, j) {
+            const base1 = sequence[i-1];
+            const base2 = sequence[j-1];
+            const pair = base1 + base2;
+            
+            if (pair === "AU" || pair === "UA") return 1;
+            if (pair === "GC" || pair === "CG") return 1;
+            if (pair === "GU" || pair === "UG") return 1;
+            return 0;
+        }
+        
+        function canPair(i, j) {
+            return getAlpha(i, j) === 1;
+        }
+        
+        // Initialize matrix display
+        function initMatrix() {
+            const table = document.getElementById('matrix');
+            table.innerHTML = '';
+            
+            // Header row with indices 1 to n
+            const headerRow = document.createElement('tr');
+            headerRow.innerHTML = '<th>D(i,j)</th><th></th>';
+            for (let j = 1; j <= n; j++) {
+                const th = document.createElement('th');
+                th.textContent = j;
+                headerRow.appendChild(th);
+            }
+            table.appendChild(headerRow);
+            
+            // Sequence row
+            const seqRow = document.createElement('tr');
+            seqRow.innerHTML = '<th></th><th></th>';
+            for (let j = 1; j <= n; j++) {
+                const th = document.createElement('th');
+                th.textContent = sequence[j-1];
+                seqRow.appendChild(th);
+            }
+            table.appendChild(seqRow);
+            
+            // Matrix rows
+            for (let i = 1; i <= n; i++) {
+                const row = document.createElement('tr');
+                const th1 = document.createElement('th');
+                th1.textContent = i;
+                const th2 = document.createElement('th');
+                th2.textContent = sequence[i-1];
+                row.appendChild(th1);
+                row.appendChild(th2);
+                
+                for (let j = 1; j <= n; j++) {
+                    const cell = document.createElement('td');
+                    cell.id = `cell-${i}-${j}`;
+                    
+                    const cellContent = document.createElement('div');
+                    cellContent.className = 'cell-content';
+                    
+                    const arrows = document.createElement('div');
+                    arrows.className = 'cell-arrows';
+                    arrows.id = `arrows-${i}-${j}`;
+                    
+                    const value = document.createElement('div');
+                    value.className = 'cell-value';
+                    value.id = `value-${i}-${j}`;
+                    
+                    cellContent.appendChild(arrows);
+                    cellContent.appendChild(value);
+                    cell.appendChild(cellContent);
+                    
+                    if (i === j) {
+                        cell.classList.add('diagonal');
+                    } else if (i > j) {
+                        cell.style.backgroundColor = '#ecf0f1';
+                        value.textContent = '-';
+                    }
+                    row.appendChild(cell);
+                }
+                table.appendChild(row);
+            }
+        }
+        
+        // Generate all steps
+        function generateSteps() {
+            steps = [];
+            
+            // Base cases - diagonal
+            for (let i = 1; i <= n; i++) {
+                matrix[i][i] = 0;
+                traceback[i][i] = [];
+                steps.push({
+                    i: i,
+                    j: i,
+                    value: 0,
+                    arrows: [],
+                    calculation: `D(${i},${i}) = 0\nSubsecuencia: "${sequence[i-1]}" (base única, no puede formar pares)`
+                });
+            }
+            
+            // Initialize D(i,j) for i > j
+            for (let i = 1; i <= n; i++) {
+                for (let j = 1; j < i; j++) {
+                    matrix[i][j] = 0;
+                    traceback[i][j] = [];
+                }
+            }
+            
+            // Fill by diagonals
+            for (let length = 1; length < n; length++) {
+                for (let i = 1; i <= n - length; i++) {
+                    const j = i + length;
+                    let maxScore = 0;
+                    let arrows = [];
+                    let calculation = `<div class="calc-title">Calculando D(${i},${j}) para subsecuencia "${sequence.substring(i-1, j)}" (posiciones ${i} a ${j})</div>\n`;
+                    
+                    calculation += `<div class="math-section">`;
+                    calculation += `<strong>Fórmula:</strong> D(${i},${j}) = max { Opción 1, Opción 2, Opción 3, Opción 4 }<br><br>`;
+                    
+                    // Track all options that give max value
+                    let options = [];
+                    
+                    // Option 1: D(i,j-1)
+                    const opt1 = matrix[i][j-1];
+                    options.push({value: opt1, arrow: '←', type: 'left'});
+                    calculation += `<div class="option">`;
+                    calculation += `<div class="option-header">Opción 1: D(${i},${j-1})</div>`;
+                    calculation += `Base ${j} (${sequence[j-1]}) no se empareja<br>`;
+                    calculation += `D(${i},${j-1}) = ${opt1}<br>`;
+                    calculation += `<strong>Resultado: ${opt1}</strong>`;
+                    calculation += `</div>`;
+                    
+                    // Option 2: D(i+1,j)
+                    let opt2 = 0;
+                    if (i+1 <= j) {
+                        opt2 = matrix[i+1][j];
+                        options.push({value: opt2, arrow: '↓', type: 'down'});
+                        calculation += `<div class="option">`;
+                        calculation += `<div class="option-header">Opción 2: D(${i+1},${j})</div>`;
+                        calculation += `Base ${i} (${sequence[i-1]}) no se empareja<br>`;
+                        calculation += `D(${i+1},${j}) = ${opt2}<br>`;
+                        calculation += `<strong>Resultado: ${opt2}</strong>`;
+                        calculation += `</div>`;
+                    } else {
+                        calculation += `<div class="option">`;
+                        calculation += `<div class="option-header">Opción 2: D(${i+1},${j})</div>`;
+                        calculation += `D(${i+1},${j}) no existe (i+1 > j)<br>`;
+                        calculation += `<strong>Resultado: 0</strong>`;
+                        calculation += `</div>`;
+                    }
+                    
+                    // Option 3: D(i+1,j-1) + α(r_i,r_j) - SIN RESTRICCIÓN DE DISTANCIA
+                    let opt3 = 0;
+                    calculation += `<div class="option">`;
+                    calculation += `<div class="option-header">Opción 3: D(${i+1},${j-1}) + α(r_${i},r_${j})</div>`;
+                    calculation += `Emparejar bases ${i} y ${j}: ${sequence[i-1]}${i} con ${sequence[j-1]}${j}<br>`;
+                    
+                    // ELIMINAMOS LA RESTRICCIÓN DE DISTANCIA - ahora siempre se evalúa
+                    const alpha = getAlpha(i, j);
+                    const prevScore = (i+1 <= j-1) ? matrix[i+1][j-1] : 0;
+                    calculation += `Distancia: ${j-i}<br>`;
+                    
+                    if (alpha === 1) {
+                        calculation += `Bases complementarias: ${sequence[i-1]}-${sequence[j-1]}<br>`;
+                        calculation += `α(${i},${j}) = 1<br>`;
+                    } else {
+                        calculation += `Bases no complementarias: ${sequence[i-1]}-${sequence[j-1]}<br>`;
+                        calculation += `α(${i},${j}) = 0<br>`;
+                    }
+                    
+                    calculation += `D(${i+1},${j-1}) = ${prevScore}<br>`;
+                    opt3 = prevScore + alpha;
+                    calculation += `<strong>Resultado: ${prevScore} + ${alpha} = ${opt3}</strong>`;
+                    options.push({value: opt3, arrow: '↘', type: 'diagonal'});
+                    calculation += `</div>`;
+                    
+                    // Option 4: Bifurcation
+                    calculation += `<div class="option">`;
+                    calculation += `<div class="option-header">Opción 4: max sobre k de D(${i},k) + D(k+1,${j})</div>`;
+                    calculation += `Bifurcación en posición k:<br>`;
+                    let bifurcMax = 0;
+                    let bestK = -1;
+                    for (let k = i; k < j; k++) {
+                        const bifurc = matrix[i][k] + matrix[k+1][j];
+                        calculation += `• k=${k}: D(${i},${k}) + D(${k+1},${j}) = ${matrix[i][k]} + ${matrix[k+1][j]} = ${bifurc}<br>`;
+                        if (bifurc > bifurcMax) {
+                            bifurcMax = bifurc;
+                            bestK = k;
+                        }
+                    }
+                    if (bestK !== -1) {
+                        options.push({value: bifurcMax, arrow: `${bestK}`, type: 'bifurc', k: bestK});
+                    }
+                    calculation += `<strong>Máximo en k=${bestK}: ${bifurcMax}</strong>`;
+                    calculation += `</div>`;
+                    
+                    calculation += `</div>`;
+                    
+                    // Find maximum value
+                    maxScore = Math.max(...options.map(o => o.value));
+                    
+                    // Get all arrows that lead to maximum
+                    arrows = options.filter(o => o.value === maxScore).map(o => o.arrow);
+                    traceback[i][j] = options.filter(o => o.value === maxScore);
+                    
+                    calculation += `<div class="final-result">`;
+                    calculation += `D(${i},${j}) = max { ${opt1}, ${opt2}, ${opt3}, ${bifurcMax} } = ${maxScore}<br>`;
+                    calculation += `Flechitas: ${arrows.join(', ')}`;
+                    calculation += `</div>`;
+                    
+                    matrix[i][j] = maxScore;
+                    steps.push({
+                        i: i,
+                        j: j,
+                        value: maxScore,
+                        arrows: arrows,
+                        calculation: calculation
+                    });
+                }
+            }
+        }
+        
+        function updateDisplay() {
+            if (currentStep >= steps.length) {
+                showResult();
+                return;
+            }
+            
+            const step = steps[currentStep];
+            
+            // Clear previous highlights
+            document.querySelectorAll('.current').forEach(cell => {
+                cell.classList.remove('current');
+                if (!cell.classList.contains('diagonal') && !cell.textContent.includes('-')) {
+                    cell.classList.add('filled');
+                }
+            });
+            
+            // Update cell
+            const cell = document.getElementById(`cell-${step.i}-${step.j}`);
+            const value = document.getElementById(`value-${step.i}-${step.j}`);
+            const arrows = document.getElementById(`arrows-${step.i}-${step.j}`);
+            
+            value.textContent = step.value;
+            arrows.textContent = step.arrows.join(' ');
+            cell.classList.add('current');
+            
+            // Update calculation display
+            document.getElementById('calc-content').innerHTML = step.calculation;
+            
+            // Update buttons
+            document.getElementById('prevBtn').disabled = currentStep === 0;
+            document.getElementById('nextBtn').disabled = currentStep >= steps.length - 1;
+        }
+        
+        function performTraceback() {
+            const structure = Array(n).fill('.');
+            tracebackPath = [];
+            
+            function trace(i, j, path = []) {
+                if (i >= j) return;
+                
+                path.push({i, j});
+                const options = traceback[i][j];
+                
+                // Take the first option (in case of ties)
+                const option = options[0];
+                if (!option) return;
+                
+                if (option.type === 'left') {
+                    trace(i, j-1, path);
+                } else if (option.type === 'down') {
+                    trace(i+1, j, path);
+                } else if (option.type === 'diagonal') {
+                    structure[i-1] = '(';
+                    structure[j-1] = ')';
+                    trace(i+1, j-1, path);
+                } else if (option.type === 'bifurc') {
+                    trace(i, option.k, path);
+                    trace(option.k+1, j, path);
+                }
+            }
+            
+            trace(1, n);
+            return structure.join('');
+        }
+        
+        function showTraceback() {
+            document.getElementById('traceback-section').style.display = 'block';
+            const structure = performTraceback();
+            
+            // Clear previous traceback highlights
+            document.querySelectorAll('.traceback-path').forEach(cell => {
+                cell.classList.remove('traceback-path');
+            });
+            
+            // Highlight traceback path
+            tracebackPath.forEach(({i, j}) => {
+                const cell = document.getElementById(`cell-${i}-${j}`);
+                cell.classList.add('traceback-path');
+            });
+            
+            // Show traceback steps
+            let stepsHtml = '<div class="traceback-step">Comenzando desde D(1,' + n + ') = ' + matrix[1][n] + '</div>';
+            
+            function explainTrace(i, j, depth = 0) {
+                if (i >= j) return '';
+                
+                const options = traceback[i][j];
+                if (!options || options.length === 0) return '';
+                
+                const option = options[0];
+                const indent = '  '.repeat(depth);
+                let html = `<div class="traceback-step">${indent}En D(${i},${j}) = ${matrix[i][j]}: `;
+                
+                if (option.type === 'left') {
+                    html += `siguiendo ← hacia D(${i},${j-1})`;
+                } else if (option.type === 'down') {
+                    html += `siguiendo ↓ hacia D(${i+1},${j})`;
+                } else if (option.type === 'diagonal') {
+                    html += `siguiendo ↘ (emparejar ${sequence[i-1]}${i} con ${sequence[j-1]}${j})`;
+                } else if (option.type === 'bifurc') {
+                    html += `bifurcación en k=${option.k}`;
+                }
+                
+                html += '</div>';
+                
+                if (option.type === 'left') {
+                    html += explainTrace(i, j-1, depth+1);
+                } else if (option.type === 'down') {
+                    html += explainTrace(i+1, j, depth+1);
+                } else if (option.type === 'diagonal') {
+                    html += explainTrace(i+1, j-1, depth+1);
+                } else if (option.type === 'bifurc') {
+                    html += explainTrace(i, option.k, depth+1);
+                    html += explainTrace(option.k+1, j, depth+1);
+                }
+                
+                return html;
+            }
+            
+            stepsHtml += explainTrace(1, n);
+            document.getElementById('traceback-steps').innerHTML = stepsHtml;
+        }
+        
+        function showResult() {
+            const structure = performTraceback();
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('tracebackBtn').style.display = 'inline-block';
+            
+            let seqDisplay = '';
+            let structDisplay = '';
+            
+            for (let i = 0; i < n; i++) {
+                if (structure[i] !== '.') {
+                    seqDisplay += `<span class="highlight-pair">${sequence[i]}</span>`;
+                    structDisplay += `<span class="highlight-pair">${structure[i]}</span>`;
+                } else {
+                    seqDisplay += sequence[i];
+                    structDisplay += structure[i];
+                }
+            }
+            
+            document.getElementById('result-sequence').innerHTML = seqDisplay;
+            document.getElementById('result-brackets').innerHTML = structDisplay;
+            document.getElementById('total-pairs').textContent = matrix[1][n];
+        }
+        
+        function nextStep() {
+            if (currentStep < steps.length) {
+                currentStep++;
+                updateDisplay();
+            }
+        }
+        
+        function previousStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateDisplay();
+            }
+        }
+        
+        function runAll() {
+            currentStep = steps.length;
+            for (let i = 1; i <= n; i++) {
+                for (let j = i; j <= n; j++) {
+                    const cell = document.getElementById(`cell-${i}-${j}`);
+                    const value = document.getElementById(`value-${i}-${j}`);
+                    const arrows = document.getElementById(`arrows-${i}-${j}`);
+                    
+                    if (i <= j && steps.find(s => s.i === i && s.j === j)) {
+                        const step = steps.find(s => s.i === i && s.j === j);
+                        value.textContent = step.value;
+                        arrows.textContent = step.arrows.join(' ');
+                        cell.classList.add('filled');
+                    }
+                }
+            }
+            showResult();
+            document.getElementById('calc-content').innerHTML = '<div class="final-result">Algoritmo completado. Número máximo de pares: ' + matrix[1][n] + '</div>';
+            document.getElementById('prevBtn').disabled = false;
+            document.getElementById('nextBtn').disabled = true;
+        }
+        
+        function reset() {
+            currentStep = 0;
+            matrix = Array(n+1).fill().map(() => Array(n+1).fill(0));
+            traceback = Array(n+1).fill().map(() => Array(n+1).fill([]));
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('traceback-section').style.display = 'none';
+            document.getElementById('tracebackBtn').style.display = 'none';
+            initMatrix();
+            generateSteps();
+            updateDisplay();
+        }
+        
+        // Initialize
+        initSequenceDisplay();
+        initMatrix();
+        generateSteps();
+    </script>
+</body>
+</html>
