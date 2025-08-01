@@ -23,7 +23,7 @@ Una aplicación web interactiva para predecir estructuras secundarias de RNA uti
 
 ## 🚀 Demo en Vivo
 
-[Ver aplicación](https://tu-usuario.github.io/rna-structure-prediction/)
+[Ver aplicación](https://dtamotu.github.io/rna-structure-prediction/)
 
 ## 📱 Capturas de Pantalla
 
@@ -121,7 +121,7 @@ Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) par
 
 ## 👥 Autores
 
-- **Tu Nombre** - *Desarrollo inicial* - [TuUsuario](https://github.com/tu-usuario)
+- **dtamotu** - *Desarrollo inicial* - [dtamotu](https://github.com/dtamotu)
 
 ## 🙏 Agradecimientos
 
